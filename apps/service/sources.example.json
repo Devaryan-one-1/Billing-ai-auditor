@@ -1,0 +1,5 @@
+[{
+  "workspace": "demo", "region": "UK", "account": "acct_demo", "mode": "test",
+  "source_id": "app", "producer": "demo-operator", "partitions": ["main"],
+  "meters": {"tasks": "task"}, "token_env": "AUDITOR_DEMO_TOKEN"
+}]

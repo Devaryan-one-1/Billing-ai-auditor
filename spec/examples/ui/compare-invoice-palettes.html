@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare invoice-sheet palettes · AI Billing Auditor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(16px, 3vw, 48px); color: #191b18; background: #f6f6f6; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 1920px; margin: auto; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1.1; }
+    p { margin: .5rem 0 1.5rem; }
+    section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+    figure { margin: 0; }
+    figcaption { margin: 0 0 .6rem; font-weight: 650; }
+    a { display: block; border: 1px solid #5f6058; }
+    a:focus-visible { outline: 3px solid #90350e; outline-offset: 3px; }
+    img { display: block; width: 100%; height: auto; }
+    @media (max-width: 960px) { section { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Compare invoice-sheet palettes</h1>
+    <p>Select a mockup to view it at full size.</p>
+    <section aria-label="Invoice-sheet palette alternatives">
+      <figure>
+        <figcaption>A · Warm paper</figcaption>
+        <a href="landing-page.png"><img src="landing-page.png" width="1536" height="1024" alt="Original landing page with overlapping usage, contract and invoice sheets."></a>
+      </figure>
+      <figure>
+        <figcaption>B · White and cool grey</figcaption>
+        <a href="landing-page-white.png"><img src="landing-page-white.png" width="1536" height="1024" alt="White landing page with cool-grey invoice sheets, charcoal type and safety-orange highlights."></a>
+      </figure>
+      <figure>
+        <figcaption>C · Grey background and warm ivory sheets</figcaption>
+        <a href="landing-page-grey-ivory.png"><img src="landing-page-grey-ivory.png" width="1536" height="1024" alt="Light grey landing page with warm ivory usage, contract and invoice sheets and an orange highlight on the billed line."></a>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

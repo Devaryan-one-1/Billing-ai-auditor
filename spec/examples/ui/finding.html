@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retry overcharge | AI Billing Auditor</title>
+  <link rel="stylesheet" href="auditor.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>AI Billing Auditor</a>
+    <nav aria-label="Sample workspace"><a href="audit.html">Overview</a><a aria-current="page" href="finding.html">Finding detail</a></nav>
+  </header>
+  <main class="work evidence-page" id="main">
+    <header class="work-title"><div><p class="context"><a href="audit.html">Sample workspace</a> / Demo customer</p><h1>Retry overcharge</h1></div><p class="period">November 2026<br><strong>Open for review</strong></p></header>
+    <dl class="totals">
+      <div class="total"><dt>Expected</dt><dd>£0.75</dd><small>3 distinct successful tasks</small></div>
+      <div class="total"><dt>Billed</dt><dd>£1.00</dd><small>4 charged attempts</small></div>
+      <div class="total primary-total"><dt>Overcharged</dt><dd>+£0.25</dd><small>1 repeated task</small></div>
+    </dl>
+    <div class="work-grid">
+      <section class="sheet"><h2>Attempt evidence</h2>
+        <p>Both successful attempts for task_3 appear on the same invoice line.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable attempt evidence">
+          <table><caption>Execution log and billing trace</caption><thead><tr><th scope="col">Attempt</th><th scope="col">Task</th><th scope="col">Outcome</th><th scope="col">Billed</th></tr></thead><tbody>
+            <tr><th scope="row">a1</th><td>task_1</td><td>Failed</td><td>No</td></tr>
+            <tr><th scope="row">a2</th><td>task_1</td><td>Succeeded</td><td>Yes</td></tr>
+            <tr><th scope="row">a3</th><td>task_2</td><td>Succeeded</td><td>Yes</td></tr>
+            <tr class="linked"><th scope="row">a4</th><td>task_3</td><td>Succeeded</td><td>Yes</td></tr>
+            <tr class="linked"><th scope="row">a5</th><td>task_3</td><td>Succeeded again</td><td>Yes</td></tr>
+          </tbody></table>
+        </div>
+        <details><summary>View billed attempt IDs</summary><p>Line il_tasks on invoice in_demo, revision v1, includes a2, a3, a4 and a5.</p></details>
+      </section>
+      <aside class="source"><h2>Approved rule</h2><p>Bill once per distinct successful task.</p><p class="formula">3 × £0.25<br>= £0.75</p>
+        <details><summary>View rule terms</summary><p>contract_v1 applies to cus_demo / si_tasks. The allowance is zero. The currency is GBP, with half-up rounding at the line level.</p></details>
+        <a class="text-link" href="../retry-audit.json">Open sample source data</a>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

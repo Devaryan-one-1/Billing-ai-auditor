@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit overview | AI Billing Auditor</title>
+  <link rel="stylesheet" href="auditor.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>AI Billing Auditor</a>
+    <nav aria-label="Sample workspace"><a aria-current="page" href="audit.html">Overview</a><a href="finding.html">Finding detail</a></nav>
+  </header>
+  <main class="work" id="main">
+    <header class="work-title"><div><p class="context">Sample workspace / UK / Test data</p><h1>Audit overview</h1></div><p class="period">November 2026<br><strong>GBP</strong></p></header>
+    <dl class="totals">
+      <div class="total primary-total"><dt>Overcharged</dt><dd>£0.25</dd><small>1 finding</small></div>
+      <div class="total"><dt>Undercharged</dt><dd>£0.00</dd><small>0 findings</small></div>
+      <div class="total"><dt>Invoice value covered</dt><dd>100%</dd><small>£1.00 of £1.00 compared</small></div>
+    </dl>
+    <div class="work-grid">
+      <section class="sheet"><h2>Review queue</h2>
+        <div class="queue-item"><div><span class="state">Open</span><h3><a href="finding.html">Retry overcharge</a></h3><p>Demo customer / Successful tasks</p></div><strong class="variance">+£0.25</strong></div>
+        <a class="button primary" href="finding.html">Inspect finding</a>
+      </section>
+      <section class="source" aria-labelledby="coverage"><h2 id="coverage">Source coverage</h2>
+        <details><summary>Usage manifest <b>Closed</b></summary><p>The manifest covers all five unique execution events for November.</p></details>
+        <details><summary>Invoice lines <b>Complete</b></summary><p>Finalised invoice in_demo contains one eligible line. All pages were received.</p></details>
+        <details><summary>Contract rule <b>Approved</b></summary><p>Rule contract_v1 prices each distinct successful task at £0.25.</p></details>
+        <p class="note">1 of 1 expected groups compared.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

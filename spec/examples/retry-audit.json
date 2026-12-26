@@ -1,0 +1,40 @@
+{
+  "description": "Synthetic closed monthly invoice. Merge event_defaults into each event before validating or submitting it. All amounts ending in _minor are GBP pence.",
+  "scope": {
+    "workspace": "demo", "region": "UK", "account": "acct_demo", "mode": "test",
+    "start": "2026-11-01T00:00:00Z", "end_exclusive": "2026-12-01T00:00:00Z",
+    "cutoff": "2026-12-04T12:00:00Z", "currency": "GBP"
+  },
+  "event_defaults": {
+    "schema_version": 1, "source_id": "app", "partition_id": "main", "customer_id": "cus_demo",
+    "subscription_item_id": "si_tasks", "meter_id": "tasks", "model_id": "model_a", "unit": "task", "quantity": 1
+  },
+  "events": [
+    { "event_id": "e1", "attempt_id": "a1", "logical_operation_id": "task_1", "outcome": "failed", "occurred_at": "2026-11-12T10:00:00Z" },
+    { "event_id": "e2", "attempt_id": "a2", "logical_operation_id": "task_1", "outcome": "succeeded", "occurred_at": "2026-11-12T10:00:02Z" },
+    { "event_id": "e3", "attempt_id": "a3", "logical_operation_id": "task_2", "outcome": "succeeded", "occurred_at": "2026-11-12T10:01:00Z" },
+    { "event_id": "e4", "attempt_id": "a4", "logical_operation_id": "task_3", "outcome": "succeeded", "occurred_at": "2026-11-12T10:02:00Z" },
+    { "event_id": "e5", "attempt_id": "a5", "logical_operation_id": "task_3", "outcome": "succeeded", "occurred_at": "2026-11-12T10:02:03Z" }
+  ],
+  "manifest": {
+    "source_id": "app", "partitions": { "main": 5 }, "closed_through_exclusive": "2026-12-01T00:00:00Z",
+    "invoice_inventory_complete": true, "line_inventory_complete": true, "cost_inventory_complete": true
+  },
+  "approved_rule": {
+    "id": "contract_v1", "scope": "cus_demo/si_tasks/tasks", "currency": "GBP",
+    "aggregation": "distinct_successful_logical_operations", "allowance": 0,
+    "rate_major": "0.25", "unit_divisor": 1, "rounding": "HALF_UP", "rounding_stage": "line"
+  },
+  "invoice": {
+    "id": "in_demo", "revision": "v1", "status": "open", "finalised": true, "line_id": "il_tasks",
+    "billed_quantity": 4, "pretax_minor": 100, "linked_usage_credit_minor": 0
+  },
+  "billing_trace": { "line_id": "il_tasks", "charged_attempt_ids": ["a2", "a3", "a4", "a5"] },
+  "actual_provider_cost_minor_by_attempt": { "a1": 15, "a2": 15, "a3": 15, "a4": 15, "a5": 15 },
+  "expected_output": {
+    "eligible_quantity": 3, "expected_minor": 75, "adjusted_billed_minor": 100, "variance_minor": 25,
+    "direction": "overcharged", "cause": "billed_retry", "repeated_operation": "task_3",
+    "monetary_findings": 1, "direct_cost_minor": 75, "billed_contribution_minor": 25,
+    "billed_margin_percent": "25.00", "expected_contribution_minor": 0
+  }
+}

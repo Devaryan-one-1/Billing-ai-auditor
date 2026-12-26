@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Billing Auditor | Check your usage invoices</title>
+  <link rel="stylesheet" href="auditor.css">
+</head>
+<body class="poster">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>AI Billing Auditor</a>
+    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="audit.html">Sample workspace</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="lead">
+        <h1 id="headline">One task.<br>Two charges.</h1>
+        <p>A retry can put the same task on a customer’s bill twice. Trace each Stripe charge back to usage and contract terms.</p>
+        <a class="button primary" href="audit.html">Explore the sample audit</a>
+      </div>
+      <div class="print-panel">
+        <figure class="machine"><img src="adding-machine.webp" width="1402" height="1122" alt="A mint adding machine feeds an ivory receipt through its rollers on a cobalt drafting grid."></figure>
+      </div>
+    </section>
+    <section class="result-strip" aria-label="Sample invoice comparison">
+      <div class="strip-title">Sample invoice<span>November 2026</span></div>
+      <dl class="strip-values"><div><dt>Expected</dt><dd>£0.75</dd></div><div><dt>Billed</dt><dd>£1.00</dd></div><div><dt>Overcharged</dt><dd>+£0.25</dd></div></dl>
+    </section>
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How the audit works</h2>
+      <ol class="steps">
+        <li><h3>Read the usage</h3><p>Five attempts produced three distinct successful tasks. The event IDs show which task was retried.</p></li>
+        <li><h3>Apply the terms</h3><p>The approved contract sets £0.25 per successful task. Those three tasks should cost £0.75.</p></li>
+        <li><h3>Check the bill</h3><p>Stripe billed four attempts. The trace shows where the extra £0.25 came from.</p><a href="finding.html">Inspect the two billed attempts</a></li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
