@@ -2,6 +2,10 @@
 
 A source operator submits usage, attests independent totals and gets a snapshot ID. The November fixture closes with **five unique events**. Replaying its final event, `e5`, leaves that count at five. [Ticket criteria](../../spec/tickets.md#t01) · [Worked fixture](../../spec/examples/retry-audit.json)
 
+**Term legend** · [Billing and usage](#billing-and-usage) · [API and worker](#api-and-worker) · [Database and access](#database-and-access) · [Commands and testing](#commands-and-testing)
+
+[Follow the T01 code from the first request to snapshot replay](T01-code-walkthrough.md).
+
 ## Install and verify
 
 Use PowerShell and CPython 3.12. Start in the repository root and keep the same shell open for the examples.
@@ -215,3 +219,75 @@ These checks cover the usage inputs to the numbered scenarios. T02 owns invoice 
 For downstream replay, use `Evidence.period(...)` to select a complete snapshot, `job(...)` for the attested manifest and producer, and `snapshot_events(...)` for its pinned rows. A later conflicting delivery can reopen the current period while the earlier snapshot remains available.
 
 **Verified 2026-12-26** with 26 offline checks and 12 PostgreSQL acceptance checks. [Pipeline tests](tests/pipeline/test_usage_close.py) · [Native database checks](tests/postgres_acceptance.py) · [Project handoff](../../status.md)
+
+## Term legend
+
+### Billing and usage
+
+| Term | Meaning in this ticket |
+|---|---|
+| Independent usage evidence | A record of what the application did, collected separately from the billing system. It lets a later audit check the invoice against observed activity. |
+| Source, producer, source operator | The **source** is the registered stream sending records (`app`). The **producer** identifies who supplied them (`demo-operator`). The **source operator** submits deliveries and attests the period on the producer’s behalf. |
+| Usage event, row, event ID | One record of activity. Its `event_id` identifies it within its workspace and source. If the source sends `e5` twice with the same details, it still contributes one unique row. |
+| Execution, attempt, outcome | One try at doing the work, identified by `attempt_id`. The outcome records whether it succeeded, failed or was cancelled. A failed attempt is still evidence of activity. |
+| Task, logical operation ID, retry | A task is the customer’s underlying unit of work. Attempts `a4` and `a5` both belong to `task_3`. The shared `logical_operation_id` lets a later audit recognise that the work was tried again. |
+| Meter, unit, quantity, mapping | A meter names what is measured, a unit says how it is counted, and quantity gives the count on a row. The example registration maps the `tasks` meter to the `task` unit. |
+| Scope, workspace, account, mode, region | The scope says whose records a check covers. The example belongs to workspace `demo`, billing account `acct_demo`, test mode and the UK region. Mode distinguishes test data from live billing data. |
+| Partition | A named subdivision of a source stream. The manifest entry `{"main": 5}` means the producer expects five unique events in the partition called `main`. |
+| Period, interval, boundary | The time covered by a close. `start` is included and `end_exclusive` is the first instant outside the period. An event exactly at midnight UTC on 1 December belongs to the next period. UTC is the time standard indicated by `Z` in the fixture. |
+| Manifest, attestation, control total | The **manifest** is the submitted record. The **attestation** is the producer’s statement that the interval is complete. A **control total** is an independently supplied number the auditor can check, such as the five expected events in `main`. |
+| Closed-through timestamp | `closed_through_exclusive` is the cutoff up to which the producer attests completeness. For the November close it must reach at least the start of December. |
+| Period close, completeness, attested zero | A close checks the received rows against the manifest. A complete period can have zero events when the producer attests zero and the checks pass. A missing manifest leaves the total unverified. |
+| Snapshot, snapshot ID, pinned rows | A snapshot fixes the evidence for one successful close. Its `snapshot_id` lets a later caller retrieve those same rows even if new evidence changes the current period’s status. |
+| Invoice, pricing, billable task, cost | An invoice records what the customer was charged. Pricing rules determine which tasks qualify for a charge and at what rate. Cost is what the provider charged the business to execute the work. T01 supplies the evidence for those later calculations. |
+| Invoice comparison, retry attribution | Comparison checks the charge expected under the pricing rule against the invoice. Retry attribution explains a difference when billing records identify which attempts were charged. A repeated attempt alone establishes only that the work ran again. |
+
+### API and worker
+
+| Term | Meaning in this ticket |
+|---|---|
+| API, endpoint, HTTP | The application programming interface (API) is how another program talks to the auditor. An endpoint is one operation at an address, such as `POST /v1/usage/batches`. HTTP is the protocol used to send the request and receive the response. |
+| GET, POST, URL, query | GET reads information and POST submits it. A URL identifies the address. The query after `?` supplies parameters, such as the start and end of the requested period. |
+| Request body, payload, JSON, header | The body carries the data being sent (the payload). JSON is the text format used for that data. Headers carry information alongside it, such as the source credential, submission key and content type `application/json`. |
+| Batch, delivery, redelivery, replay | A batch groups one or more events into a submission. Redelivery sends a previously delivered event again. In the walkthrough, replay resends `e5`. In a downstream audit, replay means reading a pinned snapshot to reproduce a result. |
+| Idempotency key, submission key | Two names for the request identifier in the `Idempotency-Key` header. Retrying the same request with the same key retrieves its original receipt for seven days. A fresh key creates a new submission, whose events are still checked for duplicates. |
+| Receipt, job ID, queue, worker | A receipt acknowledges a submission and gives its `job_id`. The queue holds work awaiting validation. The worker takes a queued job, checks its contents and saves its result. |
+| Polling, timeout, job state | Polling means reading the job repeatedly until it finishes. A timeout is the client’s limit on waiting. `succeeded` means the job completed its checks, `partial` flags a blocking issue such as a conflict or a failed control, and `failed` records a rejection or processing failure. |
+| Accepted, identical, conflicting | Worker counts for a batch. **Accepted** counts new event IDs. **Identical** counts repeats matching the stored record. **Conflicting** counts deliveries that reuse an ID with different details. The original observation remains available for review. |
+| HTTP 202, 409, 422 | **202** acknowledges queued work. **409** reports a conflict, such as a reused submission key with a changed body. **422** reports invalid input. Row validation identifies the field and the row index, counting the first row as zero. |
+| Uvicorn, application factory, OpenAPI | Uvicorn is the server that takes HTTP requests for the Python app. The factory function builds the app when the server starts. OpenAPI describes the available HTTP operations, and the walkthrough reads `/openapi.json` to check readiness. |
+| Pipeline, downstream caller, public interface | The pipeline is the sequence from submission through validation to close. A downstream caller uses the result later. The public interface is the set of operations it can rely on, such as `Evidence.period(...)` and `snapshot_events(...)`. |
+
+### Database and access
+
+| Term | Meaning in this ticket |
+|---|---|
+| PostgreSQL, SQLite, Psycopg, libpq | PostgreSQL stores the service’s records and jobs. SQLite is the file-based database used in offline tests. Psycopg is the Python library that connects the service to PostgreSQL, and `libpq` is the PostgreSQL client library it uses here. |
+| Cluster, instance, data directory | A PostgreSQL cluster is a collection of databases managed together. The instance is the running server. Its data directory, stored in `$pgData` in the demo, holds the cluster’s files. |
+| Schema, migration, transaction, rollback | A schema defines the structure of data, such as required event fields or database tables. A migration creates or updates the database structure. A transaction groups database changes so they take effect together. Rolling it back discards the uncommitted changes. |
+| Host, port, bind, loopback | The host identifies a machine and the port selects a service on it. To bind is to listen at that address. The loopback address `127.0.0.1` connects to the same machine running the command. |
+| Credential, authentication, bearer token | A credential is a password or token presented as proof of identity. Authentication checks it. The API’s `Authorization: Bearer …` header carries a token tied to a registered source. PostgreSQL uses a separate login and password. |
+| Source registration, tenant, isolation, row-level security | Registration binds the source to its workspace and allowed partitions and meters. A tenant is a workspace whose data must stay separate. PostgreSQL’s row-level security enforces rules on which rows a login can access in its current scope, even when two tenants use the same external ID. |
+| Role, privilege, administrator, runtime | A role is a database identity and a privilege is permission to perform an action. The administrator runs setup and migrations. The runtime role, `auditor_runtime`, has the permissions the running API and worker need. |
+| Connection settings, password file | Database clients need a host, port, database name and login. Here `PGHOST` and `PGPORT` select the server, while `AUDITOR_DATABASE_URL` or `AUDITOR_MIGRATION_URL` selects a database and role. The password can come from a local PostgreSQL password file or `PGPASSWORD`. |
+| SCRAM-SHA-256, UTF-8, C locale | The `initdb` settings select a password authentication method, a text encoding for characters and the cluster’s default sorting and character-classification conventions, respectively. |
+| PostgreSQL command-line tools | `initdb` creates a cluster, `postgres` runs the server, `pg_isready` checks whether it accepts connections, `createdb` creates a database, `createuser` creates a role and `pg_ctl` controls the server. |
+
+### Commands and testing
+
+| Term | Meaning in this ticket |
+|---|---|
+| PowerShell, shell, session, environment variable | PowerShell is the command interpreter (shell). A session is one running shell. Values written as `$env:NAME` are settings that processes started from that shell inherit. |
+| Process, background, executable, exit code | An executable file starts a program. A running copy is a process. A background process lets you keep typing in the shell. The exit code reports how a command ended, conventionally zero for success. |
+| Repository root, working directory, path, `PATH` | The root is the project’s top folder. The working directory is the folder relative paths start from, written as `.`. A path locates a file or folder. The `PATH` environment variable lists folders the shell searches for executables, often named `bin`. |
+| CPython, interpreter, virtual environment | CPython is the Python implementation used here. Its interpreter executes Python code. A virtual environment (`.venv`) gives the project its own interpreter entry point and installed packages. |
+| Package, dependency, pip, package index, lock file | A package is installable software. A dependency is software another package needs. Pip installs packages from an index or local files. The lock file `requirements.lock` pins the versions for this service. |
+| Wheel, wheelhouse, OS, architecture | A wheel is a prebuilt Python package, and a wheelhouse is a folder of wheels. Compatibility can depend on the Python version, operating system (OS) and processor architecture, such as x86-64. |
+| Module, import, function, class, method, dotted name | A module groups Python code, often in one file. Importing it makes its definitions available. A function is a callable operation. A class groups related data and operations, and a method is an operation defined on a class. A dotted name identifies a target by its Python path. |
+| Argument, flag, pipe, standard input | Arguments supply values to a command and flags select options such as `-v` for verbose test output. A pipe passes one command’s output to the next. Standard input is the stream Python reads when invoked as `& $py -`. |
+| GUID, fixture, defaults | A GUID is a generated identifier used here to give each demo run its own submission keys. A fixture is a repeatable sample input. Its `event_defaults` supply fields shared by all five rows before individual event fields are applied. |
+| Test runner, suite, discovery, unit test | The runner (`unittest`) executes tests. A suite is a group of tests. Discovery finds them by searching directories and matching filenames. A unit test checks one component, such as a validation rule. |
+| Boundary test, pipeline test, in-process, native test | A boundary test checks that modules use their public interfaces. A pipeline test exercises multiple steps together. In-process checks call the app within the test program. The native suite starts real PostgreSQL processes and also checks an HTTP server and a separate worker. |
+| Close policy, A/B comparison | A close policy decides whether the evidence satisfies the controls. The A/B test gives two policies the same fixture in separate databases so that a different result can be traced to the policy. |
+| Ticket, acceptance criterion, scenario, coverage | T01 is the unit of work. A criterion is a condition it must meet. A scenario such as A06 describes inputs and expected results. The coverage table identifies the part of each scenario verified by T01. |
+| Docker, image, GitHub Actions, release | Docker packages a service and its runtime into an image that can be run as a container. GitHub Actions runs automated workflows against project revisions. The later release workflow tests and publishes a particular image for deployment. |
